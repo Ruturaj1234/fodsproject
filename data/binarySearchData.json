@@ -1,0 +1,43 @@
+{
+  "array": [4, 6, 8, 9, 10, 12, 17, 18, 29, 32, 43, 56, 78],
+  "target": 29,
+  "steps": [
+    {
+      "low": 0,
+      "mid": 6,
+      "high": 9,
+      "value": 17,
+      "found": false,
+      "message": "Target > 17, searching right half"
+    },
+    {
+      "low": 6,
+      "mid": 9,
+      "high": 7,
+      "value": 32,
+      "found": false,
+      "message": "Target < 32, searching left half"
+    },
+    {
+      "low": 9,
+      "mid": 7,
+      "high": 8,
+      "value": 18,
+      "found": false,
+      "message": "Target > 18, searching right half"
+    },
+    {
+      "low": 7,
+      "mid": 8,
+      "high": 12,
+      "value": 29,
+      "found": true,
+      "message": "Target 29 found at index 8"
+    }
+  ],
+  "result": {
+    "found": true,
+    "index": 8,
+    "comparisons": 4
+  }
+}
