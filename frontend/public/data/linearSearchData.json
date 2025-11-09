@@ -1,0 +1,39 @@
+{
+  "array": [43, 21, 8, 9, 90],
+  "target": 9,
+  "steps": [
+    {
+      "index": 0,
+      "value": 43,
+      "comparing": true,
+      "found": false,
+      "message": "Checking index 0: 43 != 9"
+    },
+    {
+      "index": 1,
+      "value": 21,
+      "comparing": true,
+      "found": false,
+      "message": "Checking index 1: 21 != 9"
+    },
+    {
+      "index": 2,
+      "value": 8,
+      "comparing": true,
+      "found": false,
+      "message": "Checking index 2: 8 != 9"
+    },
+    {
+      "index": 3,
+      "value": 9,
+      "comparing": true,
+      "found": true,
+      "message": "Target 9 found at index 3!"
+    }
+  ],
+  "result": {
+    "found": true,
+    "index": 3,
+    "comparisons": 4
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "array": [3, 5, 8, 9, 21],
+  "target": 9,
+  "steps": [
+    {
+      "low": 0,
+      "mid": 2,
+      "high": 3,
+      "value": 8,
+      "found": false,
+      "message": "Target > 8, searching right half"
+    },
+    {
+      "low": 2,
+      "mid": 3,
+      "high": 4,
+      "value": 9,
+      "found": true,
+      "message": "Target 9 found at index 3"
+    }
+  ],
+  "result": {
+    "found": true,
+    "index": 3,
+    "comparisons": 2
+  }
+}

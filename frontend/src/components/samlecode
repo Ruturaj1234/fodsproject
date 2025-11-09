@@ -1,0 +1,158 @@
+import React from "react";
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  BarElement,
+  Title,
+  Tooltip,
+  Legend
+} from "chart.js";
+import { Bar } from "react-chartjs-2";
+
+// Register Chart.js components
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
+
+export default function ArrayVisualizer({ steps, currentStep }) {
+  // If no data loaded yet
+  if (!steps || steps.length === 0)
+    return <p className="text-center mt-6 text-gray-400">Loading or no data available...</p>;
+
+  const current = steps[currentStep] || { arr: [] };
+
+  // 🎨 Bar colors
+  const chartData = {
+    labels: current.arr.map((_, i) => i + 1),
+    datasets: [
+      {
+        label: "Value",
+        data: current.arr,
+        backgroundColor: current.swap
+          ? current.arr.map((_, i) =>
+              i === current.swap[0] || i === current.swap[1] ? "#ef4444" : "#f59e0b"
+            ) // red for swap, orange default
+          : current.compare
+          ? current.arr.map((_, i) =>
+              i === current.compare[0] || i === current.compare[1] ? "#3b82f6" : "#f59e0b"
+            ) // blue for compare
+          : current.arr.map(() => "#f59e0b"),
+        borderRadius: 6,
+      },
+    ],
+  };
+
+  const options = {
+    responsive: true,
+    plugins: {
+      legend: { display: false },
+      title: {
+        display: true,
+        text: "Sorting Visualization",
+        color: "#f3f4f6",
+        font: { size: 18, weight: "bold" },
+      },
+    },
+    animation: { duration: 350 },
+    scales: {
+      x: { grid: { color: "rgba(255,255,255,0.1)" }, ticks: { color: "#d1d5db" } },
+      y: {
+        beginAtZero: true,
+        grid: { color: "rgba(255,255,255,0.1)" },
+        ticks: { color: "#d1d5db" },
+      },
+    },
+  };
+
+  return (
+    <div className="flex justify-center items-center p-6 bg-gray-800 rounded-2xl shadow-lg mx-4 mt-4">
+      <div className="w-full md:w-3/4">
+        <Bar data={chartData} options={options} />
+      </div>
+    </div>
+  );
+}
+
+
+
+/// 
+
+import React, { useEffect, useState } from "react";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import AlgorithmSelector from "./components/AlgorithmSelector";
+import ArrayVisualizer from "./components/ArrayVisualizer";
+import StepControls from "./components/StepControls";
+import ComplexityCard from "./components/ComplexityCard";
+
+const App = () => {
+  const [selectedAlgo, setSelectedAlgo] = useState("Bubble Sort");
+  const [steps, setSteps] = useState([]);
+  const [currentStep, setCurrentStep] = useState(0);
+  const [isPlaying, setIsPlaying] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchSteps = async () => {
+      try {
+        setLoading(true);
+        const res = await fetch(`/data/${selectedAlgo.toLowerCase().replace(" ", "")}steps.json`);
+        const data = await res.json();
+        setSteps(data);
+        setCurrentStep(0);
+      } catch (err) {
+        setSteps([]);
+        console.error("Error loading JSON. Make sure backend has generated the file.");
+      } finally {
+        setIsPlaying(false);
+        setLoading(false);
+      }
+    };
+    fetchSteps();
+  }, [selectedAlgo]);
+
+  useEffect(() => {
+    if (!isPlaying || steps.length === 0) return;
+    const interval = setInterval(() => {
+      setCurrentStep((prev) => (prev < steps.length - 1 ? prev + 1 : prev));
+    }, 600);
+    return () => clearInterval(interval);
+  }, [isPlaying, steps]);
+
+  const togglePlay = () => setIsPlaying(!isPlaying);
+  const nextStep = () => setCurrentStep((prev) => Math.min(prev + 1, steps.length - 1));
+  const prevStep = () => setCurrentStep((prev) => Math.max(prev - 1, 0));
+  const restart = () => setCurrentStep(0);
+
+  const generateRandomArray = () => {
+    alert("Please run the C++ backend to generate a random array JSON first.");
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-900 text-white flex flex-col">
+      <Header />
+      <AlgorithmSelector
+        selectedAlgo={selectedAlgo}
+        setSelectedAlgo={setSelectedAlgo}
+        generateRandomArray={generateRandomArray}
+      />
+      {loading ? (
+        <p className="text-center mt-8">Loading steps... Please ensure JSON exists.</p>
+      ) : (
+        <>
+          <ArrayVisualizer steps={steps} currentStep={currentStep} />
+          <StepControls
+            isPlaying={isPlaying}
+            togglePlay={togglePlay}
+            nextStep={nextStep}
+            prevStep={prevStep}
+            restart={restart}
+          />
+          <ComplexityCard selectedAlgo={selectedAlgo} />
+        </>
+      )}
+      <Footer />
+    </div>
+  );
+};
+
+export default App;
